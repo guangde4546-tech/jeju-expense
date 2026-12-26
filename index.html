@@ -3,32 +3,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>濟州記帳</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;color:#4a3421;background:#fff7e8 radial-gradient(#e8c99a66 2.5px,transparent 2.6px);background-size:42px 42px;padding:18px 16px 190px}
-.wrap{max-width:560px;margin:auto}.icons{display:flex;justify-content:space-between;padding:6px 14px 2px}.icons svg{width:64px;height:64px}
-.card{background:#fffdf6;border:2px solid #ecd7b4;border-radius:34px;padding:26px 28px;margin:22px 0;position:relative;box-shadow:0 2px 0 #f3e2c6}
-.tape{position:absolute;top:-16px;width:150px;height:34px;border-radius:3px;opacity:.85;background:repeating-linear-gradient(45deg,#f7a8c4 0 14px,#f9c2d6 14px 28px)}
-.tape.l{left:34px;transform:rotate(-3deg)}.tape.r{right:34px;transform:rotate(3deg);background:repeating-linear-gradient(45deg,#8fd0c5 0 14px,#b5e0d8 14px 28px)}
-.tape.y{left:50%;transform:translateX(-50%) rotate(-1deg);background:repeating-linear-gradient(45deg,#f6c945 0 14px,#f9dc7a 14px 28px)}
-.tlabel{color:#0f766e;font-weight:900;font-size:25px}.total{font-size:64px;font-weight:900;color:#c75b25;letter-spacing:-1px;line-height:1.15;white-space:nowrap}
+*{box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;font-size:15px;color:#4a3421;background:#fff7e8 radial-gradient(#e8c99a66 2px,transparent 2.1px);background-size:34px 34px;padding:12px 14px 150px}
+.wrap{max-width:480px;margin:auto}.icons{display:flex;justify-content:space-between;padding:2px 10px 0}.icons svg{width:48px;height:48px}
+.card{background:#fffdf6;border:2px solid #ecd7b4;border-radius:26px;padding:18px 20px;margin:16px 0;position:relative;box-shadow:0 2px 0 #f3e2c6}
+.tape{position:absolute;top:-12px;width:110px;height:26px;border-radius:3px;opacity:.85;background:repeating-linear-gradient(45deg,#f7a8c4 0 12px,#f9c2d6 12px 24px)}
+.tape.l{left:24px;transform:rotate(-3deg)}.tape.r{right:24px;transform:rotate(3deg);background:repeating-linear-gradient(45deg,#8fd0c5 0 12px,#b5e0d8 12px 24px)}
+.tape.y{left:50%;transform:translateX(-50%) rotate(-1deg);background:repeating-linear-gradient(45deg,#f6c945 0 12px,#f9dc7a 12px 24px)}
+.tlabel{color:#0f766e;font-weight:900;font-size:19px}.total{font-size:clamp(34px,11vw,48px);font-weight:900;color:#c75b25;letter-spacing:-1px;line-height:1.15;white-space:nowrap}
 .settle{background:linear-gradient(#fdf0d2,#fbe8c4);border:3px dashed #d9b77c}
-.srow{display:flex;justify-content:space-between;align-items:center}.stitle{font-size:26px;font-weight:900;color:#8a5a12}
-.expand{background:none;border:0;color:#8a5a12;font:inherit;font-weight:800;font-size:20px;cursor:pointer}
-.samt{font-size:25px;font-weight:800;margin-top:18px}.samt b{color:#c75b25;font-size:34px}
-.g{border-radius:30px;padding:20px 22px;margin:16px 0;border:2px solid #00000012}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:8px}.stitle{font-size:20px;font-weight:900;color:#8a5a12}
+.expand{background:none;border:0;color:#8a5a12;font:inherit;font-weight:800;font-size:16px;cursor:pointer;white-space:nowrap}
+.samt{font-size:18px;flex-wrap:wrap;font-weight:800;margin-top:12px}.samt b{color:#c75b25;font-size:clamp(22px,7vw,28px);white-space:nowrap}
+.g{border-radius:24px;padding:14px 16px;overflow:hidden;margin:12px 0;border:2px solid #00000012}
 .g1{background:#dff0e4;--c:#17735f}.g2{background:#fdeadd;--c:#c75b25}.g3{background:#eee4fb;--c:#7b4bb7}.g4{background:#e0ecfb;--c:#2b6cb0}.g5{background:#ffe3ee;--c:#d6336c}
-.ghead{display:flex;align-items:center;gap:16px}.ghead svg{width:58px;height:58px;flex:none}
-.gtitle{color:var(--c);font-weight:900;font-size:26px;white-space:nowrap}.gsub{color:var(--c);font-weight:700;font-size:19px;white-space:nowrap}
-.gcount{font-size:20px;margin-top:2px}.gamt{margin-left:auto;font-weight:900;font-size:27px;color:#3d2a1a;white-space:nowrap}
-.row{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-top:1px dashed #d8c3a0;margin-top:10px}
-.row b{word-break:keep-all}.meta{font-size:14px;color:#6b5138}.row a{color:var(--c);font-weight:800;text-decoration:none}
-button{font:inherit;cursor:pointer}.bar{position:fixed;left:0;right:0;bottom:0;background:#fff7e8f2;padding:14px 16px 20px;border-top:3px dotted #e0c69c}
-.bar .in{max-width:560px;margin:auto;display:flex;flex-direction:column;gap:12px}.bar .r{display:flex;gap:14px}
-.primary{background:#c75b25;color:#fff;border:0;border-radius:26px;padding:20px;font-size:26px;font-weight:900;width:100%}
-.ghost{background:#fffdf6;border:3px solid #c75b25;color:#c75b25;border-radius:26px;padding:16px;font-size:23px;font-weight:900;flex:1}
+.ghead{display:flex;align-items:center;gap:10px;min-width:0}.ghead svg{width:42px;height:42px;flex:none}.ghead>div{min-width:0;flex:1}
+.gtitle{color:var(--c);font-weight:900;font-size:19px;word-break:keep-all}.gsub{color:var(--c);font-weight:700;font-size:14px;word-break:keep-all}
+.gcount{font-size:16px;margin-top:1px}.gamt{margin-left:auto;font-weight:900;font-size:clamp(17px,5.5vw,22px);color:#3d2a1a;white-space:nowrap;flex:none}
+.dhead{font-weight:900;font-size:18px;margin:20px 4px 2px;color:#6b4423}.row{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-top:1px dashed #d8c3a0;margin-top:8px}
+.row b{word-break:keep-all}.meta{font-size:13px;color:#6b5138}.row a{color:var(--c);font-weight:800;text-decoration:none}
+button{font:inherit;cursor:pointer}.bar{position:fixed;left:0;right:0;bottom:0;background:#fff7e8f2;padding:10px 14px 14px;border-top:3px dotted #e0c69c}
+.bar .r{max-width:480px;margin:10px auto 0;display:flex;gap:10px}.bar>.primary{max-width:480px;margin:auto;display:block}
+.primary{background:#c75b25;color:#fff;border:0;border-radius:20px;padding:14px;font-size:20px;font-weight:900;width:100%}
+.ghost{background:#fffdf6;border:3px solid #c75b25;color:#c75b25;border-radius:20px;padding:12px;font-size:18px;font-weight:900;flex:1}
 .ghost.teal{border-color:#14665a;color:#14665a}
-input,select{font:inherit;width:100%;padding:12px;border:2px solid #ecd7b4;border-radius:14px;margin:5px 0 12px;background:#fff}
-label{font-weight:800}.hidden{display:none}.warn{background:#ffe9b8;border-radius:14px;padding:12px;text-align:center;font-weight:800}
-@media(max-width:430px){.total{font-size:54px}.icons svg{width:54px;height:54px}.gamt{font-size:23px}.gtitle{font-size:23px}}
+input,select{font:inherit;width:100%;padding:10px;border:2px solid #ecd7b4;border-radius:12px;margin:4px 0 10px;background:#fff}
+label{font-weight:800}.hidden{display:none}.warn{background:#ffe9b8;border-radius:12px;padding:10px;text-align:center;font-weight:800}
+@media(max-width:430px){.icons svg{width:44px;height:44px}.card{padding:16px 18px}.ghead svg{width:40px;height:40px}}
 @media print{.bar,.no-print{display:none}body{padding:0}}
 </style></head><body>
 <div class="wrap"><div class="icons" id="topIcons"></div>
@@ -52,7 +52,7 @@ label{font-weight:800}.hidden{display:none}.warn{background:#ffe9b8;border-radiu
 <div class="bar no-print">
 <button class="primary" onclick="document.getElementById('photo').click()">📷&nbsp; 拍照記帳</button>
 <div class="r"><button class="ghost" onclick="openForm()">＋ 手動新增</button>
-<button class="ghost" onclick="window.print()">⬇ 匯出 PDF</button></div></div>
+<button class="ghost teal" onclick="window.print()">⬇ 匯出 PDF</button></div></div>
 </div><script>
 // Li 部署 Apps Script 後，把 exec 網址貼在這裡（Karina 代填也可以）
 const BACKEND_URL = "https://script.google.com/macros/s/AKfycbw7irxqO7EKZKbfnTAkYvK43nE5lz5LOmmQZmW4V_rWkVY4Mp5huxYdpX3e6X2NU6g/exec";
@@ -107,12 +107,16 @@ function render() {
   document.getElementById("sDetail").innerHTML =
     [["1 一起分擔總計",st],["德先付",dp],["四姐先付",sp],["德應負擔",half],["四姐應負擔",half]]
     .map(([k,v])=>`<div class="row"><span>${k}</span><b>${fmt(Math.round(v))}</b></div>`).join("");
+  const byG=g=>items.filter(x=>x.group===g).sort((a,b)=>b.date.localeCompare(a.date));
   document.getElementById("groups").innerHTML = [1,2,3,4,5].map(g => {
-    const list = items.filter(x=>x.group===g).sort((a,b)=>b.date.localeCompare(a.date));
-    return `<div class="g g${g}"><div class="ghead">${ICONS[g-1]}<div><div class="gtitle">${GROUPS[g]}</div>${g===1?'<div class="gsub">（德＆四姐共同分擔）</div>':''}<div class="gcount">${list.length} 筆</div></div><span class="gamt">${fmt(list.reduce((s,x)=>s+amt(x),0))}</span></div>` +
-      list.map(x=>`<div class="row"><div><b>${esc(x.item)}</b>
+    const list = byG(g);
+    return `<div class="g g${g}"><div class="ghead">${ICONS[g-1]}<div><div class="gtitle">${GROUPS[g]}</div>${g===1?'<div class="gsub">（德＆四姐共同分擔）</div>':''}<div class="gcount">${list.length} 筆</div></div><span class="gamt">${fmt(list.reduce((s,x)=>s+amt(x),0))}</span></div></div>`;
+  }).join("") + '<div class="dhead">明細</div>' + [1,2,3,4,5].map(g => {
+    const list = byG(g); if(!list.length) return "";
+    return `<div class="g g${g}"><div class="gtitle">${GROUPS[g]}・${list.length} 筆</div>` +
+      list.map(x=>`<div class="row"><div style="min-width:0"><b>${esc(x.item)}</b>
         <div class="meta">${x.date}・${esc(x.category)}・${x.payer}付${x.krw?"・₩"+x.krw.toLocaleString():""}</div></div>
-        <div style="text-align:right"><b>${fmt(amt(x))}</b><br>
+        <div style="text-align:right;flex:none"><b style="white-space:nowrap">${fmt(amt(x))}</b><br>
         <span class="no-print"><a href="#" onclick="editItem('${x.id}');return false">編輯</a>
         <a href="#" onclick="delItem('${x.id}');return false">刪除</a></span></div></div>`).join("") + "</div>";
   }).join("");
