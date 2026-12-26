@@ -35,7 +35,7 @@ label{font-weight:800}.hidden{display:none}.warn{background:#ffe9b8;border-radiu
 <div class="wrap"><div class="icons" id="topIcons"></div>
 <div id="warn" class="warn hidden">尚未連上共用後端，目前是本機預覽，新增不會同步</div>
 <div class="card"><span class="tape l"></span><span class="tape r"></span><div class="tlabel">總金額</div><div class="total" id="total"></div></div>
-<div class="card settle"><span class="tape y"></span><div class="srow"><span class="stitle">結算</span><button class="expand no-print" onclick="document.getElementById('sDetail').classList.toggle('hidden')">展開明細 ⌄</button></div><div class="srow samt"><span id="settleWho"></span><b id="settleAmt"></b></div><div id="sDetail" class="hidden"></div></div>
+<div class="card settle"><span class="tape y"></span><div class="srow"><span class="stitle">結算</span><button class="expand no-print" onclick="document.getElementById('sDetail').classList.toggle('hidden')">展開明細 ⌄</button></div><div class="srow samt"><span id="settleWho"></span><b id="settleAmt"></b></div><div id="sDetail" class="hidden"></div><button class="ghost no-print" id="copySettleBtn" style="width:100%;margin-top:12px;padding:10px;font-size:16px" onclick="copySettle()">複製結算</button></div>
 <div id="groups"></div>
 <div class="card hidden" id="formCard"><h2 id="formTitle">新增一筆</h2>
 <label>日期</label><input type="date" id="fDate">
@@ -103,6 +103,7 @@ function render() {
   const sh = items.filter(x=>x.group===1), st = sh.reduce((s,x)=>s+amt(x),0);
   const dp = sh.filter(x=>x.payer==="德").reduce((s,x)=>s+amt(x),0), sp = st - dp, half = st/2;
   const diff = Math.round(dp - half);
+  window._settle = {st, dp, sp, diff};
   document.getElementById("settleWho").textContent = diff>0?"四姐應給德":diff<0?"德應給四姐":"剛好打平";
   document.getElementById("settleAmt").textContent = diff?fmt(Math.abs(diff)):"";
   document.getElementById("sDetail").innerHTML =
@@ -124,11 +125,25 @@ function render() {
   }).join("");
 }
 function goDetail(g){ document.getElementById("detail-"+g)?.scrollIntoView({behavior:"smooth",block:"start"}); }
+async function copySettle(){
+  const s = window._settle || {st:0,dp:0,sp:0,diff:0};
+  const who = s.diff>0 ? "四姐應給德 " + fmt(s.diff) : s.diff<0 ? "德應給四姐 " + fmt(-s.diff) : "剛好打平";
+  const text = ["濟州記帳結算","一起分擔 " + fmt(s.st),"德先付 " + fmt(s.dp),"四姐先付 " + fmt(s.sp),who].join("\n");
+  const btn = document.getElementById("copySettleBtn");
+  try { await navigator.clipboard.writeText(text); }
+  catch(e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  btn.textContent = "已複製 ✓"; setTimeout(()=>btn.textContent="複製結算", 1800);
+}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function openForm(x) {
   editing = x || null;
   document.getElementById("formTitle").textContent = x ? "編輯一筆" : "新增一筆";
-  fDate.value = x?.date || new Date().toISOString().slice(0,10);
+  const now = new Date();
+  const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+  fDate.value = x?.date || today; // 新增預設：今天、1 一起分擔、德付（下方）
   fItem.value = x?.item || ""; fGroup.value = x?.group || 1; fCat.value = x?.category || "";
   fKrw.value = x?.krw || ""; fTwd.value = x?.twd || ""; fPayer.value = x?.payer || "德";
   formCard.classList.remove("hidden"); formCard.scrollIntoView({behavior:"smooth"});
