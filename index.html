@@ -14,7 +14,8 @@
 .srow{display:flex;justify-content:space-between;align-items:center;gap:8px}.stitle{font-size:20px;font-weight:900;color:#8a5a12}
 .expand{background:none;border:0;color:#8a5a12;font:inherit;font-weight:800;font-size:16px;cursor:pointer;white-space:nowrap}
 .samt{font-size:18px;flex-wrap:wrap;font-weight:800;margin-top:12px}.samt b{color:#c75b25;font-size:clamp(22px,7vw,28px);white-space:nowrap}
-.g{border-radius:24px;padding:14px 16px;overflow:hidden;margin:12px 0;border:2px solid #00000012}
+.g{border-radius:24px;padding:14px 16px;overflow:hidden;margin:12px 0;border:2px solid #00000012;scroll-margin-top:12px}
+.g.sum{cursor:pointer}.g.sum:active{transform:scale(.99)}
 .g1{background:#dff0e4;--c:#17735f}.g2{background:#fdeadd;--c:#c75b25}.g3{background:#eee4fb;--c:#7b4bb7}.g4{background:#e0ecfb;--c:#2b6cb0}.g5{background:#ffe3ee;--c:#d6336c}
 .ghead{display:flex;align-items:center;gap:10px;min-width:0}.ghead svg{width:42px;height:42px;flex:none}.ghead>div{min-width:0;flex:1}
 .gtitle{color:var(--c);font-weight:900;font-size:19px;word-break:keep-all}.gsub{color:var(--c);font-weight:700;font-size:14px;word-break:keep-all}
@@ -110,10 +111,11 @@ function render() {
   const byG=g=>items.filter(x=>x.group===g).sort((a,b)=>b.date.localeCompare(a.date));
   document.getElementById("groups").innerHTML = [1,2,3,4,5].map(g => {
     const list = byG(g);
-    return `<div class="g g${g}"><div class="ghead">${ICONS[g-1]}<div><div class="gtitle">${GROUPS[g]}</div>${g===1?'<div class="gsub">（德＆四姐共同分擔）</div>':''}<div class="gcount">${list.length} 筆</div></div><span class="gamt">${fmt(list.reduce((s,x)=>s+amt(x),0))}</span></div></div>`;
+    return `<div class="g sum g${g}" onclick="goDetail(${g})" title="點我看明細"><div class="ghead">${ICONS[g-1]}<div><div class="gtitle">${GROUPS[g]}</div>${g===1?'<div class="gsub">（德＆四姐共同分擔）</div>':''}<div class="gcount">${list.length} 筆</div></div><span class="gamt">${fmt(list.reduce((s,x)=>s+amt(x),0))}</span></div></div>`;
   }).join("") + '<div class="dhead">明細</div>' + [1,2,3,4,5].map(g => {
-    const list = byG(g); if(!list.length) return "";
-    return `<div class="g g${g}"><div class="gtitle">${GROUPS[g]}・${list.length} 筆</div>` +
+    const list = byG(g);
+    return `<div class="g g${g}" id="detail-${g}"><div class="gtitle">${GROUPS[g]}・${list.length} 筆</div>` +
+      (list.length ? "" : '<div class="meta" style="margin-top:8px">尚無明細</div>') +
       list.map(x=>`<div class="row"><div style="min-width:0"><b>${esc(x.item)}</b>
         <div class="meta">${x.date}・${esc(x.category)}・${x.payer}付${x.krw?"・₩"+x.krw.toLocaleString():""}</div></div>
         <div style="text-align:right;flex:none"><b style="white-space:nowrap">${fmt(amt(x))}</b><br>
@@ -121,6 +123,7 @@ function render() {
         <a href="#" onclick="delItem('${x.id}');return false">刪除</a></span></div></div>`).join("") + "</div>";
   }).join("");
 }
+function goDetail(g){ document.getElementById("detail-"+g)?.scrollIntoView({behavior:"smooth",block:"start"}); }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function openForm(x) {
   editing = x || null;
