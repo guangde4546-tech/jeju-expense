@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>濟州記帳</title>
+<title>濟州記帳</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#c75b25">
 <style>
 *{box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;font-size:15px;color:#4a3421;background:#fff7e8 radial-gradient(#e8c99a66 2px,transparent 2.1px);background-size:34px 34px;padding:12px 14px 150px}
 .wrap{max-width:480px;margin:auto}.icons{display:flex;justify-content:space-between;padding:2px 10px 0}.icons svg{width:48px;height:48px}
@@ -158,4 +158,31 @@ document.getElementById("photo").addEventListener("change", e => {
   openForm(); alert("照片拍好了，請照收據填項目和金額，按「確定，記下來」");
 });
 load();
-</script></body></html>
+</script>
+<button id="addHomeBtn" style="display:none;position:fixed;right:14px;bottom:150px;z-index:50;background:#fffdf6;border:2px solid #c75b25;color:#c75b25;font-weight:900;border-radius:999px;padding:10px 16px;box-shadow:0 2px 8px #0002">加入桌面</button>
+<div id="addHomeModal" style="display:none;position:fixed;inset:0;z-index:99;background:#0008;align-items:center;justify-content:center;padding:20px">
+<div style="background:#fff7e8;border-radius:24px;padding:24px;max-width:360px;width:100%;text-align:center;color:#4a3421">
+<img src="icon-192.png" style="width:72px;height:72px;border-radius:18px">
+<h3 style="margin:12px 0 6px">加入桌面嗎？</h3>
+<p id="addHomeText" style="margin:0 0 18px;line-height:1.6">加入後點圖示就能開記帳，不用找連結。</p>
+<button id="addHomeYes" style="background:#c75b25;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin-right:8px">好，加入</button>
+<button id="addHomeNo" style="background:#fff;border:2px solid #d8c3a0;border-radius:999px;padding:12px 22px;font-weight:900">不用</button>
+</div></div>
+<script>
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+const modal=document.getElementById('addHomeModal'),btn=document.getElementById('addHomeBtn'),txt=document.getElementById('addHomeText');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function showAdd(){if(!standalone)modal.style.display='flex'}
+function hideAdd(showBtn){modal.style.display='none';if(showBtn&&!standalone)btn.style.display='block'}
+document.getElementById('addHomeNo').onclick=()=>{localStorage.setItem('jejuAddHome','no');hideAdd(true)};
+btn.onclick=showAdd;
+document.getElementById('addHomeYes').onclick=async()=>{
+ if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;hideAdd(true)}
+ else if(/iPhone|iPad/i.test(navigator.userAgent)){txt.innerHTML='點下方「分享」→「加入主畫面」→「新增」就好。';}
+ else{txt.innerHTML='點瀏覽器右上角選單 →「安裝應用程式」或「加入主畫面」。';}
+};
+if(!standalone&&!localStorage.getItem('jejuAddHome'))setTimeout(showAdd,800);
+else if(!standalone)btn.style.display='block';
+</script>
+</body></html>
