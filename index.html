@@ -30,13 +30,13 @@ button{font:inherit;cursor:pointer}.bar{position:fixed;left:0;right:0;bottom:0;b
 input,select{font:inherit;width:100%;padding:10px;border:2px solid #ecd7b4;border-radius:12px;margin:4px 0 10px;background:#fff}
 label{font-weight:800}.hidden{display:none}.warn{background:#ffe9b8;border-radius:12px;padding:10px;text-align:center;font-weight:800}
 @media(max-width:430px){.icons svg{width:44px;height:44px}.card{padding:16px 18px}.ghead svg{width:40px;height:40px}}
-.print-only{display:none}.nb{white-space:nowrap}
+.print-only{display:none}.nb{white-space:nowrap}.share-note{margin-top:12px;padding-top:10px;border-top:2px dotted #d9b77c;font-size:14px;line-height:1.9;color:#6b4423;word-break:keep-all;overflow-wrap:normal}.share-note .nb{display:inline-block}
 @media print{@page{size:A4 portrait;margin:14mm}.bar,.no-print,.icons,#addHomeBtn,#addHomeModal,#formCard{display:none!important}body{padding:0;background:#fff;font-size:14px}.wrap{max-width:none}.card,.g{break-inside:avoid;box-shadow:none}.print-only{display:block}.settle-note{line-height:1.9;word-break:keep-all;overflow-wrap:normal;margin-top:10px}.settle-note .nb{display:inline-block}.row{break-inside:avoid}.row b,.meta{word-break:keep-all}.gtitle,.gsub{word-break:keep-all}}
 </style></head><body>
 <div class="wrap"><div class="icons" id="topIcons"></div>
 <div id="warn" class="warn hidden">尚未連上共用後端，目前是本機預覽，新增不會同步</div>
 <div class="card"><span class="tape l"></span><span class="tape r"></span><div class="tlabel">總金額</div><div class="total" id="total"></div></div>
-<div class="card settle"><span class="tape y"></span><div class="srow"><span class="stitle">結算</span><button class="expand no-print" onclick="document.getElementById('sDetail').classList.toggle('hidden')">展開明細 ⌄</button></div><div class="srow samt"><span id="settleWho"></span><b id="settleAmt"></b></div><div id="sDetail" class="hidden"></div><div style="margin-top:10px;font-size:15px;color:#5b7a3a;font-weight:700">四姐旅平險 NT$1,468 已還清 ✓</div><button class="ghost no-print" id="copySettleBtn" style="width:100%;margin-top:12px;padding:10px;font-size:16px" onclick="copySettle()">複製結算</button></div>
+<div class="card settle"><span class="tape y"></span><div class="srow"><span class="stitle">結算</span><button class="expand no-print" onclick="document.getElementById('sDetail').classList.toggle('hidden')">展開明細 ⌄</button></div><div class="srow samt"><span id="settleWho"></span><b id="settleAmt"></b></div><div id="sDetail" class="hidden"></div><div class="share-note"><span class="nb">分擔說明：</span><span class="nb">人頭費（例如門票）</span><span class="nb">四姐負擔四姐、于珀、</span><span class="nb">媽媽的一半；</span><span class="nb">德負擔德、君、芊郳、</span><span class="nb">媽媽的一半。</span><br><span class="nb">餐費等共同分擔，</span><span class="nb">德與四姐一人一半。</span></div><div style="margin-top:10px;font-size:15px;color:#5b7a3a;font-weight:700">四姐旅平險 NT$1,468 已還清 ✓</div><button class="ghost no-print" id="copySettleBtn" style="width:100%;margin-top:12px;padding:10px;font-size:16px" onclick="copySettle()">複製結算</button></div>
 <div class="card print-only" id="printSettle"></div>
 <div id="groups"></div>
 <div class="card hidden" id="formCard"><h2 id="formTitle">新增一筆</h2>
@@ -117,7 +117,9 @@ function render() {
     `<span class="nb">德先付 ${fmt(dp)}</span>、<span class="nb">四姐先付 ${fmt(sp)}</span>` +
     `<span class="nb">（個人花費不進結算）</span><br>` +
     `<span class="nb" style="font-size:20px;font-weight:900;color:#c75b25">${whoTxt}${diff?" "+fmt(Math.abs(diff)):""}</span><br>` +
-    `<span class="nb">台幣欄：有實際扣款者以實際為準，</span><span class="nb">其餘以匯率 ₩1,000 ≈ NT$25 估算（約數）。</span><span class="nb">共 ${items.length} 筆。</span></div>`;
+    `<span class="nb">台幣欄：有實際扣款者以實際為準，</span><span class="nb">其餘以匯率 ₩1,000 ≈ NT$25 估算（約數）。</span><span class="nb">共 ${items.length} 筆。</span><br>` +
+    `<span class="nb">分擔說明：</span><span class="nb">人頭費（例如門票）</span><span class="nb">四姐負擔四姐、于珀、</span><span class="nb">媽媽的一半；</span><span class="nb">德負擔德、君、芊郳、</span><span class="nb">媽媽的一半。</span><br>` +
+    `<span class="nb">餐費等共同分擔，</span><span class="nb">德與四姐一人一半。</span></div>`;
   document.getElementById("sDetail").innerHTML =
     [["1 一起分擔總計",st],["德先付",dp],["四姐先付",sp],["德應負擔",half],["四姐應負擔",half]]
     .map(([k,v])=>`<div class="row"><span>${k}</span><b>${fmt(Math.round(v))}</b></div>`).join("");
