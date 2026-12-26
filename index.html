@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>濟州記帳</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;color:#5b4632;
+background:#fff8eb radial-gradient(#f0c8a055 3px,transparent 3px);background-size:44px 44px;padding:16px 14px 120px}
+h1{text-align:center;margin:8px 0 2px}.sub{text-align:center;color:#c96f4a;margin-bottom:10px}
+.card{background:#fffdf7;border:2px solid #eed9bd;border-radius:18px;padding:14px;margin:12px 0;position:relative}
+.card:before{content:"";position:absolute;top:-12px;left:50%;transform:translateX(-50%) rotate(-2deg);
+width:120px;height:24px;background:#ffc9d6aa;border-radius:3px}
+.total{font-size:42px;font-weight:900;color:#e06a2c;text-align:center}
+.g1{--c:#0e8a6d;--bg:#d9f2e8}.g2{--c:#e06a2c;--bg:#ffe3d3}.g3{--c:#7b4bb7;--bg:#eadfff}
+.g4{--c:#2b6cb0;--bg:#dbeafe}.g5{--c:#d6336c;--bg:#ffe0ec}
+.ghead{background:var(--bg);color:var(--c);font-weight:900;font-size:19px;border-radius:12px;
+padding:10px 12px;display:flex;justify-content:space-between;word-break:keep-all}
+.settle{background:#fff3d6}.settle .ghead{background:#ffe9b8;color:#9a6a00}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px dashed #e8d5b5}
+.row b{word-break:keep-all}.meta{font-size:13px;color:#5b4632}
+button{font:inherit;border:0;border-radius:14px;padding:13px 16px;font-weight:800;cursor:pointer}
+.primary{background:#e06a2c;color:#fff;width:100%;font-size:19px}
+.ghost{background:#fff;border:2px solid #e06a2c;color:#e06a2c;flex:1}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff8ebee;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.bar .r{display:flex;gap:8px}input,select{font:inherit;width:100%;padding:11px;border:2px solid #eed9bd;border-radius:12px;margin:5px 0 10px;background:#fff}
+label{font-weight:800}.hidden{display:none}.warn{background:#ffe9b8;border-radius:12px;padding:10px;text-align:center;font-weight:800}
+@media print{.bar,.no-print{display:none}body{padding:0}}
+</style></head><body>
+<h1>🍊 濟州記帳 🗿</h1><div class="sub">漢拏山・海浪・小羊陪你記帳</div>
+<div id="warn" class="warn hidden">尚未連上共用後端，目前是本機預覽，新增不會同步</div>
+<div class="card"><div style="text-align:center;font-weight:900">總金額</div><div class="total" id="total"></div></div>
+<div class="card settle"><div class="ghead"><span>結算</span><span id="settleAmt"></span></div>
+<button class="ghost no-print" style="width:100%;margin-top:8px" onclick="document.getElementById('sDetail').classList.toggle('hidden')">展開明細 ▾</button>
+<div id="sDetail" class="hidden"></div></div>
+<div id="groups"></div>
+<div class="card hidden" id="formCard"><h2 id="formTitle">新增一筆</h2>
+<label>日期</label><input type="date" id="fDate">
+<label>項目</label><input id="fItem" placeholder="例如：七豚家午餐">
+<label>分區</label><select id="fGroup">
+<option value="1">1 一起分擔</option><option value="2">2 德負擔</option><option value="3">3 四姐負擔</option>
+<option value="4">4 君個人花費</option><option value="5">5 媽媽個人花費</option></select>
+<label>類別</label><input id="fCat" placeholder="餐費／門票／住宿…">
+<label>韓幣 ₩（沒有可留空）</label><input type="number" id="fKrw">
+<label>台幣 NT$（實際金額優先，留空用匯率估）</label><input type="number" id="fTwd">
+<label>誰先付</label><select id="fPayer"><option>德</option><option>四姐</option></select>
+<button class="primary" onclick="save()">確定，記下來</button>
+<button class="ghost" style="width:100%;margin-top:8px" onclick="closeForm()">取消</button></div>
+<input type="file" accept="image/*" capture="environment" id="photo" class="hidden">
+<div class="bar no-print">
+<button class="primary" onclick="document.getElementById('photo').click()">📷 拍照記帳</button>
+<div class="r"><button class="ghost" onclick="openForm()">＋ 手動新增</button>
+<button class="ghost" onclick="window.print()">匯出 PDF</button></div></div>
+<script>
+// Li 部署 Apps Script 後，把 exec 網址貼在這裡（Karina 代填也可以）
+const BACKEND_URL = "https://script.google.com/macros/s/AKfycbw7irxqO7EKZKbfnTAkYvK43nE5lz5LOmmQZmW4V_rWkVY4Mp5huxYdpX3e6X2NU6g/exec";
+const RATE = 25; // ₩1,000 ≈ NT$25
+const GROUPS = {1:"1 一起分擔",2:"2 德負擔",3:"3 四姐負擔",4:"4 君個人花費",5:"5 媽媽個人花費"};
+const SEED = [
+{id:"s1",date:"2026-12-23",item:"熟成到優先入場費",category:"餐費",group:1,krw:30000,twd:747,payer:"德"},
+{id:"s2",date:"2026-12-25",item:"媽媽機票",category:"機票",group:1,krw:0,twd:5711,payer:"四姐"},
+{id:"s3",date:"2026-12-13",item:"涯月住宿（1/4-1/7）",category:"住宿",group:1,krw:0,twd:14064,payer:"德"},
+{id:"s4",date:"2026-12-13",item:"城山住宿（1/7-1/9）",category:"住宿",group:1,krw:0,twd:10478,payer:"德"},
+{id:"s5",date:"2026-12-25",item:"租車 Kia Carnival",category:"租車",group:1,krw:0,twd:8035,payer:"德"},
+{id:"s6",date:"2026-12-25",item:"媽媽旅平險",category:"保險",group:1,krw:0,twd:774,payer:"德"},
+{id:"s7",date:"2026-12-26",item:"Arte Museum門票（4大＋于珀）",category:"門票",group:1,krw:0,twd:2056,payer:"德"},
+{id:"s8",date:"2026-12-26",item:"水上星球門票×5（折扣後）",category:"門票",group:1,krw:0,twd:3349,payer:"德"},
+{id:"s9",date:"2026-12-25",item:"虎航機票（德／君／芊郳）",category:"機票",group:2,krw:0,twd:17435,payer:"德"},
+{id:"s10",date:"2026-12-25",item:"旅平險（德／君／芊郳）",category:"保險",group:2,krw:0,twd:1855,payer:"德"},
+{id:"s11",date:"2026-12-25",item:"網卡（德559／媽媽335，優惠後744）",category:"網卡",group:2,krw:0,twd:744,payer:"德"},
+{id:"s12",date:"2026-12-25",item:"旅平險（四姐／于珀）",category:"保險",group:3,krw:0,twd:1081,payer:"德"}];
+let items = JSON.parse(localStorage.getItem("jeju-expenses") || "null") || SEED.slice();
+let editing = null;
+const amt = x => x.twd > 0 ? x.twd : Math.round(x.krw / 1000 * RATE);
+const fmt = n => "NT$" + n.toLocaleString();
+async function api(action, extra) {
+  if (!BACKEND_URL) return null;
+  const r = await fetch(BACKEND_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(Object.assign({action}, extra || {}))});
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || "後端錯誤"); return j;
+}
+async function load() {
+  if (!BACKEND_URL) { document.getElementById("warn").classList.remove("hidden"); render(); return; }
+  try { let j = await api("list");
+    if (!j.items.length) j = await api("seed", {items: SEED});
+    items = j.items; } catch(e) { alert("讀取共用帳失敗：" + e.message); }
+  render();
+}
+function render() {
+  localStorage.setItem("jeju-expenses", JSON.stringify(items));
+  document.getElementById("total").textContent = fmt(items.reduce((s,x)=>s+amt(x),0));
+  const sh = items.filter(x=>x.group===1), st = sh.reduce((s,x)=>s+amt(x),0);
+  const dp = sh.filter(x=>x.payer==="德").reduce((s,x)=>s+amt(x),0), sp = st - dp, half = st/2;
+  const diff = Math.round(dp - half);
+  document.getElementById("settleAmt").textContent =
+    diff>0 ? "四姐應給德 " + fmt(diff) : diff<0 ? "德應給四姐 " + fmt(-diff) : "剛好打平";
+  document.getElementById("sDetail").innerHTML =
+    [["1 一起分擔總計",st],["德先付",dp],["四姐先付",sp],["德應負擔",half],["四姐應負擔",half]]
+    .map(([k,v])=>`<div class="row"><span>${k}</span><b>${fmt(Math.round(v))}</b></div>`).join("");
+  document.getElementById("groups").innerHTML = [1,2,3,4,5].map(g => {
+    const list = items.filter(x=>x.group===g).sort((a,b)=>b.date.localeCompare(a.date));
+    return `<div class="card g${g}"><div class="ghead"><span>${GROUPS[g]}</span>
+      <span>${fmt(list.reduce((s,x)=>s+amt(x),0))}</span></div>
+      <div class="meta">${list.length} 筆</div>` +
+      list.map(x=>`<div class="row"><div><b>${esc(x.item)}</b>
+        <div class="meta">${x.date}・${esc(x.category)}・${x.payer}付${x.krw?"・₩"+x.krw.toLocaleString():""}</div></div>
+        <div style="text-align:right"><b>${fmt(amt(x))}</b><br>
+        <span class="no-print"><a href="#" onclick="editItem('${x.id}');return false">編輯</a>
+        <a href="#" onclick="delItem('${x.id}');return false">刪除</a></span></div></div>`).join("") + "</div>";
+  }).join("");
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function openForm(x) {
+  editing = x || null;
+  document.getElementById("formTitle").textContent = x ? "編輯一筆" : "新增一筆";
+  fDate.value = x?.date || new Date().toISOString().slice(0,10);
+  fItem.value = x?.item || ""; fGroup.value = x?.group || 1; fCat.value = x?.category || "";
+  fKrw.value = x?.krw || ""; fTwd.value = x?.twd || ""; fPayer.value = x?.payer || "德";
+  formCard.classList.remove("hidden"); formCard.scrollIntoView({behavior:"smooth"});
+}
+function closeForm(){ formCard.classList.add("hidden"); editing=null; }
+function editItem(id){ openForm(items.find(x=>x.id===id)); }
+async function save() {
+  const it = {id: editing?.id || "tmp"+Date.now(), date:fDate.value, item:fItem.value.trim(),
+    category:fCat.value.trim()||"其他", group:+fGroup.value, krw:+fKrw.value||0,
+    twd:+fTwd.value||0, payer:fPayer.value};
+  if (!it.item) return alert("項目還沒填");
+  try {
+    if (BACKEND_URL) { const j = await api(editing?"update":"add",{item:it}); items=j.items; }
+    else if (editing) items = items.map(x=>x.id===it.id?it:x); else items.push(it);
+  } catch(e){ return alert("儲存失敗：" + e.message); }
+  closeForm(); render();
+}
+async function delItem(id) {
+  if (!confirm("確定刪除這一筆？")) return;
+  try { if (BACKEND_URL) items = (await api("delete",{id})).items;
+        else items = items.filter(x=>x.id!==id); }
+  catch(e){ return alert("刪除失敗：" + e.message); }
+  render();
+}
+document.getElementById("photo").addEventListener("change", e => {
+  if (!e.target.files.length) return;
+  openForm(); alert("照片拍好了，請照收據填項目和金額，按「確定，記下來」");
+});
+load();
+</script></body></html>
